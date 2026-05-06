@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "motion/react";
-import { Menu, Settings, ShoppingBag, X } from "lucide-react";
+import { Menu, Settings, ShoppingBag, Truck, X } from "lucide-react";
 import { useCart } from "@/hooks/use-cart";
 import { useAuth } from "@/hooks/use-auth";
 
@@ -13,9 +13,26 @@ export default function Navbar() {
   const location = useLocation();
   const canAdmin = role === "admin" || role === "employee";
   const logoSrc = `${import.meta.env.BASE_URL}logo-osme.png`;
+  const announcementItems = [
+    "Livraison partout en Algérie",
+    "Paiement à la livraison",
+    "Coffret précieux offert",
+    "Retour 30 jours",
+    "Service client rapide",
+  ];
 
   return (
     <header className="fixed left-0 right-0 top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md">
+      <div className="overflow-hidden bg-foreground py-2 text-background">
+        <div className="announcement-track flex w-max items-center gap-10 whitespace-nowrap">
+          {[...announcementItems, ...announcementItems, ...announcementItems].map((item, index) => (
+            <span key={`${item}-${index}`} className="inline-flex items-center gap-3 text-[10px] uppercase tracking-[0.28em]">
+              <Truck size={13} strokeWidth={1.7} />
+              {item}
+            </span>
+          ))}
+        </div>
+      </div>
       <div className="mx-auto flex h-28 max-w-7xl items-center justify-between px-6">
         <button className="cursor-pointer md:hidden" onClick={() => setMenuOpen(!menuOpen)}>
           {menuOpen ? <X size={20} /> : <Menu size={20} />}

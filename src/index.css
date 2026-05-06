@@ -268,3 +268,17 @@
   background-size: 300% 300%;
   animation: pearl-flow 8s ease infinite;
 }
+
+@keyframes announcement-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-33.333%);
+  }
+}
+
+.announcement-track {
+  animation: announcement-marquee 24s linear infinite;
+  padding-left: 1.5rem;
+}

@@ -7,7 +7,7 @@ export default function AppLayout() {
   return (
     <div className="flex min-h-screen flex-col">
       <Navbar />
-      <main className="flex-1 pt-28">
+      <main className="flex-1 pt-36">
         <Outlet />
       </main>
       <Footer />
