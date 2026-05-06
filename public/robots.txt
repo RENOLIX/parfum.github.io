@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://renolix.github.io/parfum.github.io/sitemap.xml
