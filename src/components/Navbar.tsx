@@ -12,6 +12,7 @@ export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
   const canAdmin = role === "admin" || role === "employee";
+  const logoSrc = `${import.meta.env.BASE_URL}logo-osme.png`;
 
   return (
     <header className="fixed left-0 right-0 top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md">
@@ -31,14 +32,17 @@ export default function Navbar() {
           </Link>
         </nav>
 
-        <Link to="/" className="absolute left-1/2 -translate-x-1/2 text-center">
-          <span className="block font-serif text-3xl tracking-[0.25em]">ÉLIXIR</span>
-          <span className="mt-1 block text-[9px] uppercase tracking-[0.35em] text-accent">Maison</span>
+        <Link to="/" className="absolute left-1/2 -translate-x-1/2" aria-label="Osmé">
+          <img
+            src={logoSrc}
+            alt="Osmé"
+            className="h-24 w-24 rounded-full object-cover shadow-lg ring-2 ring-accent/40"
+          />
         </Link>
 
         <div className="flex items-center gap-6">
           <nav className="hidden items-center gap-8 md:flex">
-            <Link to="/" className="text-xs uppercase tracking-[0.2em] text-muted-foreground transition-colors hover:text-foreground">
+            <Link to="/art-du-parfum" className="text-xs uppercase tracking-[0.2em] text-muted-foreground transition-colors hover:text-foreground">
               L'Art du Parfum
             </Link>
           </nav>
@@ -77,7 +81,7 @@ export default function Navbar() {
               <Link to="/collection" onClick={() => setMenuOpen(false)} className="text-xs uppercase tracking-[0.2em]">
                 Collection
               </Link>
-              <Link to="/" onClick={() => setMenuOpen(false)} className="text-xs uppercase tracking-[0.2em]">
+              <Link to="/art-du-parfum" onClick={() => setMenuOpen(false)} className="text-xs uppercase tracking-[0.2em]">
                 L'Art du Parfum
               </Link>
               {canAdmin && (

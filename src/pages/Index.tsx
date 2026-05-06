@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "motion/react";
-import { ArrowRight, Star } from "lucide-react";
+import { ArrowRight, Gem, RotateCcw, Star, Truck } from "lucide-react";
 import { useCart } from "@/hooks/use-cart";
 import { fetchPublicProducts, getHeroImage } from "@/lib/supabase";
 import { formatDzd } from "@/lib/utils";
@@ -26,9 +26,12 @@ export default function Index() {
     void getHeroImage().then(setHeroImage);
   }, []);
 
+  const defaultHeroSrc = `${import.meta.env.BASE_URL}hero-osme.png`;
+  const separatorSrc = `${import.meta.env.BASE_URL}separator-gold.png`;
+  const artisanImageSrc = `${import.meta.env.BASE_URL}hero-osme.png`;
   const heroImg =
     heroImage ??
-    "https://images.unsplash.com/photo-1600612253971-422e7f7faeb6?auto=format&fit=crop&w=1800&q=85";
+    defaultHeroSrc;
 
   return (
     <div className="min-h-screen bg-background">
@@ -76,6 +79,14 @@ export default function Index() {
           </div>
         </div>
       </section>
+
+      <div className="flex justify-center px-6 py-8">
+        <img
+          src={separatorSrc}
+          alt=""
+          className="h-auto w-full max-w-3xl object-contain mix-blend-multiply"
+        />
+      </div>
 
       <section className="mx-auto max-w-7xl px-6 pb-28">
         <div className="mb-16 flex items-end justify-between">
@@ -129,6 +140,77 @@ export default function Index() {
                   Ajouter
                 </button>
               </div>
+            </motion.div>
+          ))}
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-6 pb-28">
+        <div className="overflow-hidden border border-border bg-card shadow-[0_28px_90px_-70px_rgba(32,22,18,0.65)]">
+          <div className="grid min-h-[520px] lg:grid-cols-[1.08fr_0.92fr]">
+            <div className="relative min-h-[360px] overflow-hidden bg-secondary">
+              <img
+                src={artisanImageSrc}
+                alt="L'Art du Parfumeur"
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-r from-black/15 via-transparent to-black/40" />
+            </div>
+            <div className="flex flex-col justify-center px-8 py-12 md:px-14">
+              <div className="mb-8 flex items-center gap-3">
+                <span className="h-px w-14 bg-accent" />
+                <p className="text-[10px] uppercase tracking-[0.45em] text-accent">Artisanat d'exception</p>
+              </div>
+              <h2 className="mb-6 max-w-md text-4xl font-light tracking-tight md:text-6xl">
+                L'Art du Parfumeur
+              </h2>
+              <p className="max-w-lg text-sm font-light leading-8 text-muted-foreground md:text-base">
+                Chaque fragrance est le fruit d'un travail minutieux, combinant les techniques ancestrales à une vision contemporaine de l'élégance.
+              </p>
+              <Link
+                to="/art-du-parfum"
+                className="mt-10 inline-flex w-fit items-center gap-3 bg-foreground px-8 py-4 text-xs uppercase tracking-[0.3em] text-background transition-opacity hover:opacity-85"
+              >
+                Notre Savoir-Faire
+                <ArrowRight size={14} />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-6 pb-28">
+        <div className="grid grid-cols-1 gap-px overflow-hidden border border-border bg-border md:grid-cols-3">
+          {[
+            {
+              icon: Gem,
+              title: "Ingrédients Rares",
+              desc: "Sélectionnés aux quatre coins du monde pour leur qualité irréprochable.",
+            },
+            {
+              icon: Truck,
+              title: "Livraison Offerte",
+              desc: "Expédition dans toute l'Algérie, dans un coffret précieux.",
+            },
+            {
+              icon: RotateCcw,
+              title: "Retour 30 Jours",
+              desc: "Satisfait ou remboursé sous 30 jours. Votre satisfaction, notre priorité.",
+            },
+          ].map((value, index) => (
+            <motion.div
+              key={value.title}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: index * 0.08, duration: 0.6 }}
+              className="group bg-background p-8 transition-colors hover:bg-card md:p-10"
+            >
+              <div className="mb-8 flex h-12 w-12 items-center justify-center border border-accent/40 text-accent transition-colors group-hover:bg-accent group-hover:text-accent-foreground">
+                <value.icon size={22} strokeWidth={1.4} />
+              </div>
+              <h3 className="mb-4 text-xl font-medium tracking-wide">{value.title}</h3>
+              <p className="text-sm font-light leading-7 text-muted-foreground">{value.desc}</p>
             </motion.div>
           ))}
         </div>

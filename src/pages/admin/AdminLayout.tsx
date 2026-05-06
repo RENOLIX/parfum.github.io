@@ -17,6 +17,7 @@ export default function AdminLayout() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const logoSrc = `${import.meta.env.BASE_URL}logo-osme.png`;
 
   useEffect(() => {
     if (user && role === "customer") toast.error("Ce compte n'a pas accès à l'administration.");
@@ -40,8 +41,9 @@ export default function AdminLayout() {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background px-6">
         <form onSubmit={submit} className="w-full max-w-sm border border-border bg-card p-8">
-          <p className="mb-2 text-[10px] uppercase tracking-[0.4em] text-muted-foreground">Administration</p>
-          <h1 className="mb-8 font-serif text-3xl">Connexion</h1>
+          <img src={logoSrc} alt="Osmé" className="mx-auto mb-5 h-24 w-24 rounded-full object-cover ring-2 ring-accent/40" />
+          <p className="mb-2 text-center text-[10px] uppercase tracking-[0.4em] text-muted-foreground">Administration</p>
+          <h1 className="mb-8 text-center font-serif text-3xl">Connexion</h1>
           <label className="mb-4 block">
             <span className="mb-1 block text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Email</span>
             <input className="field-input" value={email} onChange={(event) => setEmail(event.target.value)} type="email" />
@@ -62,7 +64,7 @@ export default function AdminLayout() {
     <div className="flex h-screen bg-background">
       <aside className="flex w-64 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground">
         <div className="border-b border-sidebar-border px-6 py-6">
-          <p className="font-serif text-2xl tracking-[0.25em] text-sidebar-primary">Élixir</p>
+          <img src={logoSrc} alt="Osmé" className="mb-3 h-20 w-20 rounded-full object-cover ring-2 ring-sidebar-primary/45" />
           <p className="mt-1 text-[10px] uppercase tracking-[0.3em] text-sidebar-foreground/50">Administration</p>
         </div>
         <nav className="flex-1 space-y-1 px-3 py-4">
