@@ -16,6 +16,7 @@ export const PRODUCTS: ProductRecord[] = [
     stock: 80,
     active: true,
     imageUrl: "https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=900&q=80",
+    imageUrls: ["https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=900&q=80"],
   },
   {
     id: "jasmin-noir",
@@ -32,6 +33,7 @@ export const PRODUCTS: ProductRecord[] = [
     stock: 65,
     active: true,
     imageUrl: "https://images.unsplash.com/photo-1619994403073-2cec844b8e63?auto=format&fit=crop&w=900&q=80",
+    imageUrls: ["https://images.unsplash.com/photo-1619994403073-2cec844b8e63?auto=format&fit=crop&w=900&q=80"],
   },
   {
     id: "cedre-atlas",
@@ -47,6 +49,7 @@ export const PRODUCTS: ProductRecord[] = [
     stock: 72,
     active: true,
     imageUrl: "https://images.unsplash.com/photo-1588405748880-12d1d2a59d75?auto=format&fit=crop&w=900&q=80",
+    imageUrls: ["https://images.unsplash.com/photo-1588405748880-12d1d2a59d75?auto=format&fit=crop&w=900&q=80"],
   },
   {
     id: "musc-ivoire",
@@ -62,6 +65,7 @@ export const PRODUCTS: ProductRecord[] = [
     stock: 95,
     active: true,
     imageUrl: "https://images.unsplash.com/photo-1547887538-e3a2f32cb1cc?auto=format&fit=crop&w=900&q=80",
+    imageUrls: ["https://images.unsplash.com/photo-1547887538-e3a2f32cb1cc?auto=format&fit=crop&w=900&q=80"],
   },
   {
     id: "rose-imperiale",
@@ -78,6 +82,7 @@ export const PRODUCTS: ProductRecord[] = [
     stock: 50,
     active: true,
     imageUrl: "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=900&q=80",
+    imageUrls: ["https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=900&q=80"],
   },
   {
     id: "oud-minuit",
@@ -94,5 +99,6 @@ export const PRODUCTS: ProductRecord[] = [
     stock: 42,
     active: true,
     imageUrl: "https://images.unsplash.com/photo-1563170351-be82bc888aa4?auto=format&fit=crop&w=900&q=80",
+    imageUrls: ["https://images.unsplash.com/photo-1563170351-be82bc888aa4?auto=format&fit=crop&w=900&q=80"],
   },
 ];

@@ -1,6 +1,6 @@
 import { FormEvent, useEffect, useState } from "react";
 import { NavLink, Outlet } from "react-router-dom";
-import { Image, LayoutDashboard, LogOut, Package, ShoppingBag, Users } from "lucide-react";
+import { Inbox, LayoutDashboard, LogOut, Package, ShoppingBag, Users } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/use-auth";
 
@@ -9,7 +9,7 @@ const navItems = [
   { to: "/admin/products", label: "Parfums", icon: Package, end: false },
   { to: "/admin/orders", label: "Commandes", icon: ShoppingBag, end: false },
   { to: "/admin/users", label: "Utilisateurs", icon: Users, end: false },
-  { to: "/admin/hero", label: "Photo Hero", icon: Image, end: false },
+  { to: "/admin/messages", label: "Messages", icon: Inbox, end: false },
 ];
 
 export default function AdminLayout() {
@@ -62,7 +62,7 @@ export default function AdminLayout() {
 
   return (
     <div className="flex h-screen bg-background">
-      <aside className="flex w-64 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground">
+      <aside className="flex w-64 flex-col border-r border-sidebar-border bg-sidebar/95 text-sidebar-foreground shadow-[18px_0_60px_-50px_rgba(0,0,0,0.45)]">
         <div className="border-b border-sidebar-border px-6 py-6">
           <img src={logoSrc} alt="Osmé" className="mb-3 h-20 w-20 rounded-full object-cover ring-2 ring-sidebar-primary/45" />
           <p className="mt-1 text-[10px] uppercase tracking-[0.3em] text-sidebar-foreground/50">Administration</p>
@@ -74,7 +74,7 @@ export default function AdminLayout() {
               to={item.to}
               end={item.end}
               className={({ isActive }) =>
-                `flex items-center gap-3 rounded-sm px-3 py-2.5 text-xs uppercase tracking-[0.15em] transition-colors ${
+                `flex items-center gap-3 rounded-2xl px-3 py-2.5 text-xs uppercase tracking-[0.15em] transition-colors ${
                   isActive
                     ? "bg-sidebar-accent text-sidebar-primary font-medium"
                     : "text-sidebar-foreground/60 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"

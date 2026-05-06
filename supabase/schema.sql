@@ -34,9 +34,18 @@ create table if not exists public.products (
   stock integer not null default 0,
   active boolean not null default true,
   image_url text not null default '',
+  image_urls text[] not null default '{}',
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+alter table public.products
+add column if not exists image_urls text[] not null default '{}';
+
+update public.products
+set image_urls = array[image_url]
+where cardinality(image_urls) = 0
+  and image_url <> '';
 
 create table if not exists public.orders (
   id uuid primary key default gen_random_uuid(),
@@ -65,6 +74,15 @@ create table if not exists public.site_settings (
   key text primary key,
   value jsonb not null default '{}'::jsonb,
   updated_at timestamptz not null default now()
+);
+
+create table if not exists public.contact_messages (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  phone text not null,
+  message text not null,
+  status text not null default 'new' check (status in ('new', 'read', 'archived')),
+  created_at timestamptz not null default now()
 );
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
@@ -98,6 +116,7 @@ alter table public.products enable row level security;
 alter table public.orders enable row level security;
 alter table public.admin_users enable row level security;
 alter table public.site_settings enable row level security;
+alter table public.contact_messages enable row level security;
 
 drop policy if exists "products public read active" on public.products;
 create policy "products public read active"
@@ -148,6 +167,22 @@ on public.site_settings for all
 using (public.is_admin())
 with check (public.is_admin());
 
+drop policy if exists "contact messages public create" on public.contact_messages;
+create policy "contact messages public create"
+on public.contact_messages for insert
+with check (true);
+
+drop policy if exists "contact messages admin read" on public.contact_messages;
+create policy "contact messages admin read"
+on public.contact_messages for select
+using (public.is_admin());
+
+drop policy if exists "contact messages admin update" on public.contact_messages;
+create policy "contact messages admin update"
+on public.contact_messages for update
+using (public.is_admin())
+with check (public.is_admin());
+
 drop policy if exists "product images public read" on storage.objects;
 create policy "product images public read"
 on storage.objects for select
@@ -165,11 +200,11 @@ using (bucket_id = 'product-images' and public.is_admin())
 with check (bucket_id = 'product-images' and public.is_admin());
 
 insert into public.products
-  (id, name, brand, price, size, category, notes_top, notes_heart, notes_base, description, badge, stock, active, image_url)
+  (id, name, brand, price, size, category, notes_top, notes_heart, notes_base, description, badge, stock, active, image_url, image_urls)
 values
-  ('ambre-royal', 'Ambre Royal', 'MAISON ÉLIXIR', 8900, '100 ml', 'unisexe', array['Bergamote','Safran'], array['Rose de Damas','Ambre'], array['Oud','Vanille','Musc blanc'], 'Une fragrance chaude et précieuse, pensée pour laisser un sillage raffiné.', 'Bestseller', 80, true, 'https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=900&q=80'),
-  ('jasmin-noir', 'Jasmin Noir', 'MAISON ÉLIXIR', 7600, '80 ml', 'femme', array['Mandarine','Poivre rose'], array['Jasmin','Iris'], array['Patchouli','Fève tonka'], 'Un floral profond et lumineux, élégant sans être fragile.', 'Nouveau', 65, true, 'https://images.unsplash.com/photo-1619994403073-2cec844b8e63?auto=format&fit=crop&w=900&q=80'),
-  ('cedre-atlas', 'Cèdre Atlas', 'MAISON ÉLIXIR', 8200, '100 ml', 'homme', array['Citron','Cardamome'], array['Cèdre','Lavande'], array['Vétiver','Cuir','Encens'], 'Boisé, net et charismatique, avec une signature fraîche premium.', null, 72, true, 'https://images.unsplash.com/photo-1588405748880-12d1d2a59d75?auto=format&fit=crop&w=900&q=80')
+  ('ambre-royal', 'Ambre Royal', 'MAISON ÉLIXIR', 8900, '100 ml', 'unisexe', array['Bergamote','Safran'], array['Rose de Damas','Ambre'], array['Oud','Vanille','Musc blanc'], 'Une fragrance chaude et précieuse, pensée pour laisser un sillage raffiné.', 'Bestseller', 80, true, 'https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=900&q=80', array['https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=900&q=80']),
+  ('jasmin-noir', 'Jasmin Noir', 'MAISON ÉLIXIR', 7600, '80 ml', 'femme', array['Mandarine','Poivre rose'], array['Jasmin','Iris'], array['Patchouli','Fève tonka'], 'Un floral profond et lumineux, élégant sans être fragile.', 'Nouveau', 65, true, 'https://images.unsplash.com/photo-1619994403073-2cec844b8e63?auto=format&fit=crop&w=900&q=80', array['https://images.unsplash.com/photo-1619994403073-2cec844b8e63?auto=format&fit=crop&w=900&q=80']),
+  ('cedre-atlas', 'Cèdre Atlas', 'MAISON ÉLIXIR', 8200, '100 ml', 'homme', array['Citron','Cardamome'], array['Cèdre','Lavande'], array['Vétiver','Cuir','Encens'], 'Boisé, net et charismatique, avec une signature fraîche premium.', null, 72, true, 'https://images.unsplash.com/photo-1588405748880-12d1d2a59d75?auto=format&fit=crop&w=900&q=80', array['https://images.unsplash.com/photo-1588405748880-12d1d2a59d75?auto=format&fit=crop&w=900&q=80'])
 on conflict (id) do nothing;
 
 -- Pour créer le premier admin: créez d'abord l'utilisateur via Supabase Auth,

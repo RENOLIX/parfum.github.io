@@ -18,6 +18,7 @@ export interface ProductRecord {
   stock: number;
   active: boolean;
   imageUrl: string;
+  imageUrls: string[];
   createdAt?: string;
 }
 
@@ -59,5 +60,14 @@ export interface AdminUserRecord {
   userId: string;
   email: string;
   role: AdminRole;
+  createdAt: string;
+}
+
+export interface ContactMessageRecord {
+  id: string;
+  name: string;
+  phone: string;
+  message: string;
+  status: "new" | "read" | "archived";
   createdAt: string;
 }

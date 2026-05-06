@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
-import { ImageIcon, Pencil, Plus, Trash2, Upload, X } from "lucide-react";
+import { GripVertical, ImageIcon, Pencil, Plus, Trash2, Upload, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { deleteProduct, fetchAdminProducts, saveProduct, uploadProductImage } from "@/lib/supabase";
@@ -19,7 +19,7 @@ type ProductForm = {
   description: string;
   badge: string;
   stock: string;
-  imageUrl: string;
+  imageUrls: string[];
   active: boolean;
 };
 
@@ -36,7 +36,7 @@ const empty: ProductForm = {
   description: "",
   badge: "",
   stock: "100",
-  imageUrl: "",
+  imageUrls: [],
   active: true,
 };
 
@@ -45,10 +45,12 @@ export default function AdminProducts() {
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<ProductForm>(empty);
-  const [imageFile, setImageFile] = useState<File | null>(null);
-  const [imagePreview, setImagePreview] = useState("");
+  const [imageFiles, setImageFiles] = useState<File[]>([]);
+  const [imagePreviews, setImagePreviews] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const gallery = [...form.imageUrls, ...imagePreviews].filter(Boolean);
 
   const reload = () => fetchAdminProducts().then(setProducts).catch((error: Error) => toast.error(error.message));
 
@@ -59,11 +61,12 @@ export default function AdminProducts() {
   function resetForm() {
     setEditingId(null);
     setForm(empty);
-    setImageFile(null);
-    setImagePreview("");
+    setImageFiles([]);
+    setImagePreviews([]);
   }
 
   function handleEdit(product: ProductRecord) {
+    const imageUrls = product.imageUrls?.length ? product.imageUrls : [product.imageUrl].filter(Boolean);
     setEditingId(product.id);
     setForm({
       id: product.id,
@@ -78,22 +81,35 @@ export default function AdminProducts() {
       description: product.description,
       badge: product.badge ?? "",
       stock: String(product.stock),
-      imageUrl: product.imageUrl,
+      imageUrls,
       active: product.active,
     });
-    setImageFile(null);
-    setImagePreview(product.imageUrl);
+    setImageFiles([]);
+    setImagePreviews([]);
     setShowForm(true);
   }
 
-  function chooseImage(file?: File) {
-    if (!file) return;
-    if (!file.type.startsWith("image/")) {
-      toast.error("Veuillez choisir une image.");
+  function chooseImages(files?: FileList | null) {
+    const selected = Array.from(files ?? []).filter((file) => file.type.startsWith("image/"));
+    if (!selected.length) {
+      toast.error("Veuillez choisir une ou plusieurs images.");
       return;
     }
-    setImageFile(file);
-    setImagePreview(URL.createObjectURL(file));
+
+    setImageFiles((current) => [...current, ...selected]);
+    setImagePreviews((current) => [...current, ...selected.map((file) => URL.createObjectURL(file))]);
+  }
+
+  function removeExistingImage(index: number) {
+    setForm((current) => ({
+      ...current,
+      imageUrls: current.imageUrls.filter((_, imageIndex) => imageIndex !== index),
+    }));
+  }
+
+  function removeNewImage(index: number) {
+    setImageFiles((current) => current.filter((_, imageIndex) => imageIndex !== index));
+    setImagePreviews((current) => current.filter((_, imageIndex) => imageIndex !== index));
   }
 
   async function submit(event: FormEvent) {
@@ -102,12 +118,11 @@ export default function AdminProducts() {
     setSaving(true);
 
     try {
-      let imageUrl = form.imageUrl.trim();
-      if (imageFile) {
-        imageUrl = await uploadProductImage(imageFile, id);
-      }
-      if (!imageUrl) {
-        toast.error("Veuillez ajouter une photo du parfum.");
+      const uploadedUrls = await Promise.all(imageFiles.map((file) => uploadProductImage(file, id)));
+      const imageUrls = [...form.imageUrls, ...uploadedUrls].filter(Boolean);
+
+      if (!imageUrls.length) {
+        toast.error("Veuillez ajouter au moins une photo du parfum.");
         return;
       }
 
@@ -124,7 +139,8 @@ export default function AdminProducts() {
         description: form.description.trim(),
         badge: form.badge.trim() || undefined,
         stock: Number(form.stock),
-        imageUrl,
+        imageUrl: imageUrls[0],
+        imageUrls,
         active: form.active,
       });
       toast.success(editingId ? "Parfum mis à jour" : "Parfum créé");
@@ -160,28 +176,35 @@ export default function AdminProducts() {
 
       {showForm && (
         <div className="fixed inset-0 z-50 flex items-start justify-center overflow-auto bg-black/50 px-4 py-10">
-          <form onSubmit={submit} className="w-full max-w-2xl space-y-6 rounded-[28px] border border-border bg-background p-8 shadow-2xl">
+          <form onSubmit={submit} className="w-full max-w-3xl space-y-6 rounded-[28px] border border-border bg-background p-8 shadow-2xl">
             <div className="mb-2 flex items-center justify-between">
               <h2 className="text-2xl font-semibold tracking-tight">{editingId ? "Modifier le parfum" : "Nouveau parfum"}</h2>
               <button type="button" onClick={() => setShowForm(false)} className="cursor-pointer"><X size={18} /></button>
             </div>
 
             <div>
-              <p className="mb-2 text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Photo du parfum</p>
+              <p className="mb-2 text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Photos du parfum</p>
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="relative flex h-56 w-full items-center justify-center overflow-hidden rounded-[24px] border border-dashed border-border bg-card transition-colors hover:border-accent"
+                className="relative flex min-h-56 w-full items-center justify-center overflow-hidden rounded-[24px] border border-dashed border-border bg-card px-5 py-8 transition-colors hover:border-accent"
               >
-                {imagePreview ? (
-                  <>
-                    <img src={imagePreview} alt="" className="h-full w-full object-cover" />
-                    <span className="absolute inset-0 flex items-center justify-center bg-black/0 text-white opacity-0 transition group-hover:opacity-100" />
-                  </>
+                {gallery.length ? (
+                  <span className="grid w-full grid-cols-2 gap-3 sm:grid-cols-4">
+                    {gallery.map((image, index) => (
+                      <span key={`${image}-${index}`} className="relative block aspect-square overflow-hidden rounded-[18px] bg-secondary">
+                        <img src={image} alt="" className="h-full w-full object-cover" />
+                        <span className="absolute left-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-white/85 text-foreground">
+                          <GripVertical size={13} />
+                        </span>
+                      </span>
+                    ))}
+                  </span>
                 ) : (
                   <span className="flex flex-col items-center gap-3 text-muted-foreground">
                     <ImageIcon size={28} strokeWidth={1.5} />
                     <span className="text-xs uppercase tracking-[0.22em]">Choisir depuis PC ou téléphone</span>
+                    <span className="text-[11px] text-muted-foreground/70">Vous pouvez sélectionner plusieurs photos</span>
                   </span>
                 )}
               </button>
@@ -189,8 +212,9 @@ export default function AdminProducts() {
                 ref={fileInputRef}
                 type="file"
                 accept="image/*"
+                multiple
                 className="hidden"
-                onChange={(event) => chooseImage(event.target.files?.[0])}
+                onChange={(event) => chooseImages(event.target.files)}
               />
               <button
                 type="button"
@@ -198,8 +222,33 @@ export default function AdminProducts() {
                 className="mt-3 inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-accent"
               >
                 <Upload size={14} />
-                {imagePreview ? "Changer la photo" : "Téléverser une photo"}
+                Ajouter des photos
               </button>
+
+              {gallery.length > 0 && (
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {form.imageUrls.map((image, index) => (
+                    <button
+                      type="button"
+                      key={`saved-${image}-${index}`}
+                      onClick={() => removeExistingImage(index)}
+                      className="rounded-full border border-border px-3 py-1.5 text-[10px] uppercase tracking-[0.18em] text-muted-foreground hover:text-destructive"
+                    >
+                      Supprimer photo {index + 1}
+                    </button>
+                  ))}
+                  {imagePreviews.map((image, index) => (
+                    <button
+                      type="button"
+                      key={`new-${image}-${index}`}
+                      onClick={() => removeNewImage(index)}
+                      className="rounded-full border border-border px-3 py-1.5 text-[10px] uppercase tracking-[0.18em] text-muted-foreground hover:text-destructive"
+                    >
+                      Retirer nouvelle {index + 1}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="grid grid-cols-2 gap-4">
@@ -243,7 +292,7 @@ export default function AdminProducts() {
             </div>
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold">{product.name}</p>
-              <p className="text-xs text-muted-foreground">{product.category} · {product.size}</p>
+              <p className="text-xs text-muted-foreground">{product.category} · {product.size} · {(product.imageUrls?.length ?? 1)} photo{(product.imageUrls?.length ?? 1) > 1 ? "s" : ""}</p>
             </div>
             <div className="flex-shrink-0 text-right">
               <p className="text-lg font-semibold">{formatDzd(product.price)}</p>

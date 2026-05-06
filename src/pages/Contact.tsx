@@ -2,25 +2,35 @@ import { FormEvent, useState } from "react";
 import { Link } from "react-router-dom";
 import { Clock, Mail, MapPin, MessageCircle, Phone, Send, Sparkles } from "lucide-react";
 import { toast } from "sonner";
+import { createContactMessage } from "@/lib/supabase";
 
 export default function Contact() {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [message, setMessage] = useState("");
-  const heroSrc = `${import.meta.env.BASE_URL}hero-osme.png`;
+  const heroSrc = `${import.meta.env.BASE_URL}contact10.png`;
   const separatorSrc = `${import.meta.env.BASE_URL}separator-gold.png`;
 
-  function submit(event: FormEvent) {
+  async function submit(event: FormEvent) {
     event.preventDefault();
     if (!name.trim() || !phone.trim() || !message.trim()) {
       toast.error("Veuillez remplir le formulaire.");
       return;
     }
 
-    const text = encodeURIComponent(
-      `Bonjour Osmé, je suis ${name.trim()}.\nTéléphone: ${phone.trim()}\n\n${message.trim()}`,
-    );
-    window.open(`https://wa.me/213555000000?text=${text}`, "_blank", "noopener,noreferrer");
+    try {
+      await createContactMessage({
+        name: name.trim(),
+        phone: phone.trim(),
+        message: message.trim(),
+      });
+      toast.success("Message envoyé. Nous vous répondrons rapidement.");
+      setName("");
+      setPhone("");
+      setMessage("");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Message impossible à envoyer");
+    }
   }
 
   return (
@@ -62,7 +72,7 @@ export default function Contact() {
               <textarea value={message} onChange={(event) => setMessage(event.target.value)} rows={5} className="field-input resize-none bg-white" placeholder="Votre question..." />
             </label>
             <button className="inline-flex w-full items-center justify-center gap-3 rounded-[18px] bg-black px-6 py-4 text-xs uppercase tracking-[0.28em] text-white transition-opacity hover:opacity-85">
-              Envoyer sur WhatsApp
+              Envoyer
               <Send size={15} />
             </button>
           </form>

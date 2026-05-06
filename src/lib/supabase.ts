@@ -4,6 +4,7 @@ import type {
   AdminRole,
   AdminUserRecord,
   CartItem,
+  ContactMessageRecord,
   OrderRecord,
   OrderStatus,
   ProductCategory,
@@ -37,6 +38,10 @@ function parseArray(value: unknown) {
 }
 
 function parseProduct(row: Record<string, unknown>): ProductRecord {
+  const imageUrl = String(row.image_url ?? "");
+  const imageUrls = parseArray(row.image_urls).filter(Boolean);
+  const gallery = imageUrls.length ? imageUrls : imageUrl ? [imageUrl] : [];
+
   return {
     id: String(row.id ?? ""),
     name: String(row.name ?? ""),
@@ -51,12 +56,19 @@ function parseProduct(row: Record<string, unknown>): ProductRecord {
     badge: row.badge ? String(row.badge) : undefined,
     stock: Number(row.stock ?? 0),
     active: row.active !== false,
-    imageUrl: String(row.image_url ?? ""),
+    imageUrl: imageUrl || gallery[0] || "",
+    imageUrls: gallery,
     createdAt: row.created_at ? String(row.created_at) : undefined,
   };
 }
 
 function serializeProduct(input: Omit<ProductRecord, "createdAt">) {
+  const imageUrls = input.imageUrls?.length
+    ? input.imageUrls.filter(Boolean)
+    : input.imageUrl
+      ? [input.imageUrl]
+      : [];
+
   return {
     id: input.id,
     name: input.name,
@@ -71,7 +83,8 @@ function serializeProduct(input: Omit<ProductRecord, "createdAt">) {
     badge: input.badge ?? null,
     stock: input.stock,
     active: input.active,
-    image_url: input.imageUrl,
+    image_url: input.imageUrl || imageUrls[0] || "",
+    image_urls: imageUrls,
   };
 }
 
@@ -97,6 +110,17 @@ function parseAdminUser(row: Record<string, unknown>): AdminUserRecord {
     userId: String(row.user_id ?? ""),
     email: String(row.email ?? ""),
     role: String(row.role ?? "customer") as AdminRole,
+    createdAt: String(row.created_at ?? new Date().toISOString()),
+  };
+}
+
+function parseContactMessage(row: Record<string, unknown>): ContactMessageRecord {
+  return {
+    id: String(row.id ?? ""),
+    name: String(row.name ?? ""),
+    phone: String(row.phone ?? ""),
+    message: String(row.message ?? ""),
+    status: String(row.status ?? "new") as ContactMessageRecord["status"],
     createdAt: String(row.created_at ?? new Date().toISOString()),
   };
 }
@@ -264,5 +288,41 @@ export async function saveHeroImage(url: string) {
     key: "hero_image",
     value: { url },
   });
+  if (error) throw new Error(error.message);
+}
+
+export async function createContactMessage(input: {
+  name: string;
+  phone: string;
+  message: string;
+}) {
+  const { data, error } = await supabase
+    .from("contact_messages")
+    .insert({
+      name: input.name,
+      phone: input.phone,
+      message: input.message,
+      status: "new",
+    })
+    .select()
+    .single();
+  if (error) throw new Error(error.message);
+  return parseContactMessage(data as Record<string, unknown>);
+}
+
+export async function fetchContactMessages() {
+  const { data, error } = await supabase
+    .from("contact_messages")
+    .select("*")
+    .order("created_at", { ascending: false });
+  if (error) throw new Error(error.message);
+  return (data ?? []).map((row) => parseContactMessage(row as Record<string, unknown>));
+}
+
+export async function updateContactMessageStatus(
+  id: string,
+  status: ContactMessageRecord["status"],
+) {
+  const { error } = await supabase.from("contact_messages").update({ status }).eq("id", id);
   if (error) throw new Error(error.message);
 }

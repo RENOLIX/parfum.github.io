@@ -1,9 +1,10 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { DefaultProviders } from "./components/providers/default";
+import ScrollToTop from "./components/ScrollToTop";
 import AppLayout from "./pages/AppLayout";
 import AdminLayout from "./pages/admin/AdminLayout";
 import AdminDashboard from "./pages/admin/Dashboard";
-import AdminHero from "./pages/admin/Hero";
+import AdminMessages from "./pages/admin/Messages";
 import AdminOrders from "./pages/admin/Orders";
 import AdminProducts from "./pages/admin/Products";
 import AdminUsers from "./pages/admin/Users";
@@ -19,6 +20,7 @@ export default function App() {
   return (
     <DefaultProviders>
       <BrowserRouter basename="/parfum.github.io">
+        <ScrollToTop />
         <Routes>
           <Route path="/auth/callback" element={<AuthCallback />} />
           <Route element={<AppLayout />}>
@@ -33,7 +35,7 @@ export default function App() {
             <Route path="products" element={<AdminProducts />} />
             <Route path="orders" element={<AdminOrders />} />
             <Route path="users" element={<AdminUsers />} />
-            <Route path="hero" element={<AdminHero />} />
+            <Route path="messages" element={<AdminMessages />} />
           </Route>
           <Route path="*" element={<NotFound />} />
         </Routes>

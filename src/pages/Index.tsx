@@ -3,63 +3,52 @@ import { Link } from "react-router-dom";
 import { motion } from "motion/react";
 import { ArrowRight, Gem, RotateCcw, Star, Truck } from "lucide-react";
 import { useCart } from "@/hooks/use-cart";
-import { fetchPublicProducts, getHeroImage } from "@/lib/supabase";
+import { fetchPublicProducts } from "@/lib/supabase";
 import { formatDzd } from "@/lib/utils";
 import type { ProductRecord } from "@/types";
-
-const fadeUp = {
-  hidden: { opacity: 0, y: 30 },
-  visible: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: { delay: i * 0.12, duration: 0.8, ease: [0.25, 0.1, 0.25, 1] as const },
-  }),
-};
 
 export default function Index() {
   const addItem = useCart((state) => state.addItem);
   const [products, setProducts] = useState<ProductRecord[]>([]);
-  const [heroImage, setHeroImage] = useState<string | null>(null);
 
   useEffect(() => {
     void fetchPublicProducts().then((items) => setProducts(items.slice(0, 3)));
-    void getHeroImage().then(setHeroImage);
   }, []);
 
-  const defaultHeroSrc = `${import.meta.env.BASE_URL}hero-osme.png`;
+  const desktopHeroSrc = `${import.meta.env.BASE_URL}pc10.png`;
+  const mobileHeroSrc = `${import.meta.env.BASE_URL}tlf10.png`;
+  const heroTextSrc = `${import.meta.env.BASE_URL}hero-text.png`;
   const separatorSrc = `${import.meta.env.BASE_URL}separator-gold.png`;
-  const artisanImageSrc = `${import.meta.env.BASE_URL}hero-osme.png`;
-  const heroImg =
-    heroImage ??
-    defaultHeroSrc;
+  const artisanImageSrc = `${import.meta.env.BASE_URL}bloc.png`;
 
   return (
     <div className="min-h-screen bg-background">
-      <section className="relative flex h-[calc(100vh-7rem)] min-h-[620px] items-center justify-center overflow-hidden">
-        <img src={heroImg} alt="Maison Élixir" className="absolute inset-0 h-full w-full object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/65 via-black/35 to-black/75" />
-        <div className="pearl-animated absolute inset-0 opacity-10" />
+      <section className="relative flex h-[calc(100vh-7rem)] min-h-[620px] items-center overflow-hidden">
+        <img src={desktopHeroSrc} alt="Osmé Pacific" className="absolute inset-0 hidden h-full w-full object-cover md:block" />
+        <img src={mobileHeroSrc} alt="Osmé Pacific" className="absolute inset-0 h-full w-full object-cover md:hidden" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/5 to-black/35 md:bg-gradient-to-r md:from-white/30 md:via-white/5 md:to-black/20" />
 
-        <div className="relative z-10 mx-auto max-w-4xl px-6 text-center">
-          <motion.p custom={0} initial="hidden" animate="visible" variants={fadeUp} className="mb-6 text-xs uppercase tracking-[0.4em] text-white">
-            Haute Parfumerie · Livraison Algérie
-          </motion.p>
-          <motion.h1 custom={1} initial="hidden" animate="visible" variants={fadeUp} className="mb-8 font-serif text-6xl font-light leading-none tracking-wide text-white md:text-8xl lg:text-9xl">
-            L'Essence
-            <br />
-            <em>du Luxe</em>
-          </motion.h1>
-          <motion.p custom={2} initial="hidden" animate="visible" variants={fadeUp} className="mx-auto mb-12 max-w-md text-sm font-light tracking-widest text-white/70 md:text-base">
-            Des fragrances rares, livrées avec paiement à la livraison dans les 58 wilayas.
-          </motion.p>
-          <motion.div custom={3} initial="hidden" animate="visible" variants={fadeUp} className="flex flex-col items-center justify-center gap-4 sm:flex-row">
-            <Link to="/collection" className="group flex items-center gap-3 bg-white px-8 py-4 text-xs uppercase tracking-[0.3em] text-black transition-colors hover:bg-white/90">
-              Découvrir
-              <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" />
-            </Link>
-            <Link to="/collection" className="border border-white/30 px-8 py-4 text-xs uppercase tracking-[0.3em] text-white/80 transition-colors hover:border-white/60 hover:text-white">
-              Nouveautés
-            </Link>
+        <div className="relative z-10 mx-auto flex w-full max-w-7xl justify-center px-6 md:justify-start">
+          <motion.div
+            initial={{ opacity: 0, x: -72 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.9, ease: [0.25, 0.1, 0.25, 1] as const }}
+            className="flex max-w-sm flex-col items-center text-center md:ml-10 md:items-start md:text-left lg:ml-16"
+          >
+            <img
+              src={heroTextSrc}
+              alt="Osmé Parfums Pacific - L'élégance d'un horizon infini"
+              className="w-[280px] drop-shadow-[0_0_18px_rgba(255,255,255,0.95)] md:w-[340px]"
+            />
+            <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row md:items-start">
+              <Link to="/collection" className="group flex items-center gap-3 bg-black px-8 py-4 text-xs uppercase tracking-[0.3em] text-white shadow-[0_0_22px_rgba(255,255,255,0.75)] transition-colors hover:bg-black/85">
+                Découvrir
+                <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" />
+              </Link>
+              <Link to="/contact" className="border border-black/50 bg-white/70 px-8 py-4 text-xs uppercase tracking-[0.3em] text-black shadow-[0_0_20px_rgba(255,255,255,0.7)] backdrop-blur transition hover:bg-white">
+                Nous contacter
+              </Link>
+            </div>
           </motion.div>
         </div>
       </section>
@@ -68,7 +57,7 @@ export default function Index() {
         <div className="pearl-shimmer absolute inset-0 opacity-60" />
         <div className="relative mx-auto max-w-3xl">
           <p className="mb-8 text-[10px] uppercase tracking-[0.5em] text-muted-foreground">Notre philosophie</p>
-          <h2 className="font-serif text-4xl font-light leading-snug md:text-5xl">
+          <h2 className="text-4xl font-light leading-snug md:text-5xl">
             Chaque parfum est une signature personnelle, un sillage qui reste en mémoire.
           </h2>
           <div className="mt-8 flex items-center justify-center gap-1">
@@ -81,18 +70,14 @@ export default function Index() {
       </section>
 
       <div className="flex justify-center px-6 py-8">
-        <img
-          src={separatorSrc}
-          alt=""
-          className="h-auto w-full max-w-3xl object-contain mix-blend-multiply"
-        />
+        <img src={separatorSrc} alt="" className="h-auto w-full max-w-3xl object-contain mix-blend-multiply" />
       </div>
 
       <section className="mx-auto max-w-7xl px-6 pb-28">
         <div className="mb-16 flex items-end justify-between">
           <div>
             <p className="mb-3 text-[10px] uppercase tracking-[0.5em] text-muted-foreground">Sélection</p>
-            <h2 className="font-serif text-4xl font-light">Les Incontournables</h2>
+            <h2 className="text-4xl font-light">Les Incontournables</h2>
           </div>
           <Link to="/collection" className="group hidden items-center gap-2 text-xs uppercase tracking-[0.2em] transition-all hover:gap-4 md:flex">
             Voir tout <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" />
@@ -120,12 +105,12 @@ export default function Index() {
                 </div>
                 <div className="p-6 pb-3">
                   <p className="mb-2 text-[9px] font-medium uppercase tracking-[0.3em] text-accent">{product.brand}</p>
-                  <h3 className="mb-1 font-serif text-xl transition-colors duration-300 group-hover:text-accent">{product.name}</h3>
+                  <h3 className="mb-1 text-xl font-semibold transition-colors duration-300 group-hover:text-accent">{product.name}</h3>
                   <p className="text-xs capitalize tracking-wider text-muted-foreground">{product.category} · {product.size}</p>
                 </div>
               </Link>
               <div className="flex items-center justify-between px-6 pb-6">
-                <span className="text-2xl font-light tracking-widest">{formatDzd(product.price)}</span>
+                <span className="text-2xl font-semibold tracking-tight">{formatDzd(product.price)}</span>
                 <button
                   onClick={() => addItem({
                     productId: product.id,
@@ -146,14 +131,10 @@ export default function Index() {
       </section>
 
       <section className="mx-auto max-w-7xl px-6 pb-28">
-        <div className="overflow-hidden border border-border bg-card shadow-[0_28px_90px_-70px_rgba(32,22,18,0.65)]">
+        <div className="overflow-hidden rounded-[28px] border border-border bg-card shadow-[0_28px_90px_-70px_rgba(32,22,18,0.65)]">
           <div className="grid min-h-[520px] lg:grid-cols-[1.08fr_0.92fr]">
             <div className="relative min-h-[360px] overflow-hidden bg-secondary">
-              <img
-                src={artisanImageSrc}
-                alt="L'Art du Parfumeur"
-                className="absolute inset-0 h-full w-full object-cover"
-              />
+              <img src={artisanImageSrc} alt="L'Art du Parfumeur" className="absolute inset-0 h-full w-full object-cover" />
               <div className="absolute inset-0 bg-gradient-to-r from-black/15 via-transparent to-black/40" />
             </div>
             <div className="flex flex-col justify-center px-8 py-12 md:px-14">
@@ -180,7 +161,7 @@ export default function Index() {
       </section>
 
       <section className="mx-auto max-w-7xl px-6 pb-28">
-        <div className="grid grid-cols-1 gap-px overflow-hidden border border-border bg-border md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-px overflow-hidden rounded-[28px] border border-border bg-border md:grid-cols-3">
           {[
             {
               icon: Gem,
@@ -206,10 +187,10 @@ export default function Index() {
               transition={{ delay: index * 0.08, duration: 0.6 }}
               className="group bg-background p-8 transition-colors hover:bg-card md:p-10"
             >
-              <div className="mb-8 flex h-12 w-12 items-center justify-center border border-accent/40 text-accent transition-colors group-hover:bg-accent group-hover:text-accent-foreground">
+              <div className="mb-8 flex h-12 w-12 items-center justify-center rounded-full border border-accent/40 text-accent transition-colors group-hover:bg-accent group-hover:text-accent-foreground">
                 <value.icon size={22} strokeWidth={1.4} />
               </div>
-              <h3 className="mb-4 text-xl font-medium tracking-wide">{value.title}</h3>
+              <h3 className="mb-4 text-xl font-semibold tracking-wide">{value.title}</h3>
               <p className="text-sm font-light leading-7 text-muted-foreground">{value.desc}</p>
             </motion.div>
           ))}
