@@ -13,7 +13,7 @@ import Collection from "./pages/collection/page";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import ProductPage from "./pages/product/page";
-import ArtDuParfum from "./pages/ArtDuParfum";
+import Contact from "./pages/Contact";
 
 export default function App() {
   return (
@@ -23,7 +23,7 @@ export default function App() {
           <Route path="/auth/callback" element={<AuthCallback />} />
           <Route element={<AppLayout />}>
             <Route path="/" element={<Index />} />
-            <Route path="/art-du-parfum" element={<ArtDuParfum />} />
+            <Route path="/contact" element={<Contact />} />
             <Route path="/collection" element={<Collection />} />
             <Route path="/product/:id" element={<ProductPage />} />
             <Route path="/checkout" element={<Checkout />} />

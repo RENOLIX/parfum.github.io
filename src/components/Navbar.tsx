@@ -1,17 +1,14 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "motion/react";
-import { Menu, Settings, ShoppingBag, Truck, X } from "lucide-react";
+import { Menu, ShoppingBag, Truck, X } from "lucide-react";
 import { useCart } from "@/hooks/use-cart";
-import { useAuth } from "@/hooks/use-auth";
 
 export default function Navbar() {
   const count = useCart((state) => state.count());
   const openCart = useCart((state) => state.openCart);
-  const { role } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
-  const canAdmin = role === "admin" || role === "employee";
   const logoSrc = `${import.meta.env.BASE_URL}logo-osme.png`;
   const announcementItems = [
     "Livraison partout en Algérie",
@@ -23,7 +20,7 @@ export default function Navbar() {
 
   return (
     <header className="fixed left-0 right-0 top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md">
-      <div className="overflow-hidden bg-foreground py-2 text-background">
+      <div className="overflow-hidden bg-black py-2 text-white">
         <div className="announcement-track flex w-max items-center gap-10 whitespace-nowrap">
           {[...announcementItems, ...announcementItems, ...announcementItems].map((item, index) => (
             <span key={`${item}-${index}`} className="inline-flex items-center gap-3 text-[10px] uppercase tracking-[0.28em]">
@@ -59,15 +56,10 @@ export default function Navbar() {
 
         <div className="flex items-center gap-6">
           <nav className="hidden items-center gap-8 md:flex">
-            <Link to="/art-du-parfum" className="text-xs uppercase tracking-[0.2em] text-muted-foreground transition-colors hover:text-foreground">
-              L'Art du Parfum
+            <Link to="/contact" className="text-xs uppercase tracking-[0.2em] text-muted-foreground transition-colors hover:text-foreground">
+              Nous contacter
             </Link>
           </nav>
-          {canAdmin && (
-            <Link to="/admin" className="text-accent transition-opacity hover:opacity-70" title="Administration">
-              <Settings size={18} strokeWidth={1.5} />
-            </Link>
-          )}
           <button onClick={openCart} className="relative cursor-pointer transition-opacity hover:opacity-70">
             <ShoppingBag size={20} strokeWidth={1.5} />
             <AnimatePresence>
@@ -98,14 +90,9 @@ export default function Navbar() {
               <Link to="/collection" onClick={() => setMenuOpen(false)} className="text-xs uppercase tracking-[0.2em]">
                 Collection
               </Link>
-              <Link to="/art-du-parfum" onClick={() => setMenuOpen(false)} className="text-xs uppercase tracking-[0.2em]">
-                L'Art du Parfum
+              <Link to="/contact" onClick={() => setMenuOpen(false)} className="text-xs uppercase tracking-[0.2em]">
+                Nous contacter
               </Link>
-              {canAdmin && (
-                <Link to="/admin" onClick={() => setMenuOpen(false)} className="text-xs uppercase tracking-[0.2em] text-accent">
-                  Administration
-                </Link>
-              )}
             </nav>
           </motion.div>
         )}

@@ -168,7 +168,7 @@ export default function Index() {
                 Chaque fragrance est le fruit d'un travail minutieux, combinant les techniques ancestrales à une vision contemporaine de l'élégance.
               </p>
               <Link
-                to="/art-du-parfum"
+                to="/contact"
                 className="mt-10 inline-flex w-fit items-center gap-3 bg-foreground px-8 py-4 text-xs uppercase tracking-[0.3em] text-background transition-opacity hover:opacity-85"
               >
                 Notre Savoir-Faire

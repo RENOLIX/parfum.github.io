@@ -1,8 +1,8 @@
-import { FormEvent, useEffect, useState } from "react";
-import { Pencil, Plus, Trash2, X } from "lucide-react";
+import { FormEvent, useEffect, useRef, useState } from "react";
+import { ImageIcon, Pencil, Plus, Trash2, Upload, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { deleteProduct, fetchAdminProducts, saveProduct, seedDefaultProducts } from "@/lib/supabase";
+import { deleteProduct, fetchAdminProducts, saveProduct, uploadProductImage } from "@/lib/supabase";
 import { formatDzd, makeSafeId } from "@/lib/utils";
 import type { ProductCategory, ProductRecord } from "@/types";
 
@@ -26,7 +26,7 @@ type ProductForm = {
 const empty: ProductForm = {
   id: "",
   name: "",
-  brand: "MAISON ÉLIXIR",
+  brand: "MAISON OSMÉ",
   price: "",
   size: "100 ml",
   category: "unisexe",
@@ -45,12 +45,23 @@ export default function AdminProducts() {
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<ProductForm>(empty);
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState("");
+  const [saving, setSaving] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const reload = () => fetchAdminProducts().then(setProducts).catch((error: Error) => toast.error(error.message));
 
   useEffect(() => {
     void reload();
   }, []);
+
+  function resetForm() {
+    setEditingId(null);
+    setForm(empty);
+    setImageFile(null);
+    setImagePreview("");
+  }
 
   function handleEdit(product: ProductRecord) {
     setEditingId(product.id);
@@ -70,13 +81,36 @@ export default function AdminProducts() {
       imageUrl: product.imageUrl,
       active: product.active,
     });
+    setImageFile(null);
+    setImagePreview(product.imageUrl);
     setShowForm(true);
+  }
+
+  function chooseImage(file?: File) {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      toast.error("Veuillez choisir une image.");
+      return;
+    }
+    setImageFile(file);
+    setImagePreview(URL.createObjectURL(file));
   }
 
   async function submit(event: FormEvent) {
     event.preventDefault();
     const id = editingId ?? (form.id.trim() || makeSafeId(form.name));
+    setSaving(true);
+
     try {
+      let imageUrl = form.imageUrl.trim();
+      if (imageFile) {
+        imageUrl = await uploadProductImage(imageFile, id);
+      }
+      if (!imageUrl) {
+        toast.error("Veuillez ajouter une photo du parfum.");
+        return;
+      }
+
       await saveProduct({
         id,
         name: form.name.trim(),
@@ -90,16 +124,17 @@ export default function AdminProducts() {
         description: form.description.trim(),
         badge: form.badge.trim() || undefined,
         stock: Number(form.stock),
-        imageUrl: form.imageUrl.trim(),
+        imageUrl,
         active: form.active,
       });
       toast.success(editingId ? "Parfum mis à jour" : "Parfum créé");
       setShowForm(false);
-      setEditingId(null);
-      setForm(empty);
+      resetForm();
       void reload();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Sauvegarde impossible");
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -110,40 +145,62 @@ export default function AdminProducts() {
     void reload();
   }
 
-  async function seed() {
-    await seedDefaultProducts();
-    toast.success("Produits par défaut ajoutés");
-    void reload();
-  }
-
   return (
     <div className="p-8">
       <div className="mb-10 flex items-center justify-between">
         <div>
           <p className="mb-2 text-[10px] uppercase tracking-[0.4em] text-muted-foreground">Catalogue</p>
-          <h1 className="font-serif text-4xl font-light">Parfums</h1>
+          <h1 className="text-4xl font-semibold tracking-tight">Parfums</h1>
         </div>
-        <div className="flex gap-3">
-          <Button variant="secondary" onClick={() => void seed()} className="text-xs tracking-wider">Remplir</Button>
-          <Button onClick={() => { setShowForm(true); setEditingId(null); setForm(empty); }} className="gap-2 text-xs tracking-wider">
-            <Plus size={14} />
-            Ajouter
-          </Button>
-        </div>
+        <Button onClick={() => { setShowForm(true); resetForm(); }} className="gap-2 rounded-[18px] text-xs tracking-wider">
+          <Plus size={14} />
+          Ajouter
+        </Button>
       </div>
 
       {showForm && (
         <div className="fixed inset-0 z-50 flex items-start justify-center overflow-auto bg-black/50 px-4 py-10">
-          <form onSubmit={submit} className="w-full max-w-2xl space-y-6 border border-border bg-background p-8">
+          <form onSubmit={submit} className="w-full max-w-2xl space-y-6 rounded-[28px] border border-border bg-background p-8 shadow-2xl">
             <div className="mb-2 flex items-center justify-between">
-              <h2 className="font-serif text-2xl font-light">{editingId ? "Modifier le parfum" : "Nouveau parfum"}</h2>
+              <h2 className="text-2xl font-semibold tracking-tight">{editingId ? "Modifier le parfum" : "Nouveau parfum"}</h2>
               <button type="button" onClick={() => setShowForm(false)} className="cursor-pointer"><X size={18} /></button>
             </div>
 
-            <Field label="Photo du parfum (URL)">
-              <input value={form.imageUrl} onChange={(event) => setForm({ ...form, imageUrl: event.target.value })} required className="field-input" placeholder="https://..." />
-            </Field>
-            {form.imageUrl && <img src={form.imageUrl} alt="" className="h-44 w-full object-cover" />}
+            <div>
+              <p className="mb-2 text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Photo du parfum</p>
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="relative flex h-56 w-full items-center justify-center overflow-hidden rounded-[24px] border border-dashed border-border bg-card transition-colors hover:border-accent"
+              >
+                {imagePreview ? (
+                  <>
+                    <img src={imagePreview} alt="" className="h-full w-full object-cover" />
+                    <span className="absolute inset-0 flex items-center justify-center bg-black/0 text-white opacity-0 transition group-hover:opacity-100" />
+                  </>
+                ) : (
+                  <span className="flex flex-col items-center gap-3 text-muted-foreground">
+                    <ImageIcon size={28} strokeWidth={1.5} />
+                    <span className="text-xs uppercase tracking-[0.22em]">Choisir depuis PC ou téléphone</span>
+                  </span>
+                )}
+              </button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(event) => chooseImage(event.target.files?.[0])}
+              />
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="mt-3 inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-accent"
+              >
+                <Upload size={14} />
+                {imagePreview ? "Changer la photo" : "Téléverser une photo"}
+              </button>
+            </div>
 
             <div className="grid grid-cols-2 gap-4">
               <Field label="Nom du parfum"><input value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} required className="field-input" /></Field>
@@ -171,35 +228,35 @@ export default function AdminProducts() {
             <Field label="Description"><textarea value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} required rows={3} className="field-input resize-none" /></Field>
 
             <div className="flex gap-3 pt-2">
-              <Button type="submit" className="flex-1 text-xs tracking-wider">{editingId ? "Mettre à jour" : "Créer le parfum"}</Button>
-              <Button type="button" variant="secondary" onClick={() => setShowForm(false)} className="text-xs tracking-wider">Annuler</Button>
+              <Button type="submit" disabled={saving} className="flex-1 rounded-[18px] text-xs tracking-wider">{saving ? "Sauvegarde..." : editingId ? "Mettre à jour" : "Créer le parfum"}</Button>
+              <Button type="button" variant="secondary" onClick={() => setShowForm(false)} className="rounded-[18px] text-xs tracking-wider">Annuler</Button>
             </div>
           </form>
         </div>
       )}
 
-      <div className="divide-y divide-border border border-border">
+      <div className="overflow-hidden rounded-[24px] border border-border bg-card shadow-sm">
         {products.map((product) => (
-          <div key={product.id} className="flex items-center gap-4 px-6 py-4">
-            <div className="h-14 w-14 flex-shrink-0 overflow-hidden bg-secondary">
+          <div key={product.id} className="flex items-center gap-4 border-b border-border px-6 py-4 last:border-b-0">
+            <div className="h-14 w-14 flex-shrink-0 overflow-hidden rounded-2xl bg-secondary">
               <img src={product.imageUrl} alt={product.name} className="h-full w-full object-cover" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium">{product.name}</p>
+              <p className="truncate text-sm font-semibold">{product.name}</p>
               <p className="text-xs text-muted-foreground">{product.category} · {product.size}</p>
             </div>
             <div className="flex-shrink-0 text-right">
-              <p className="font-serif text-lg">{formatDzd(product.price)}</p>
+              <p className="text-lg font-semibold">{formatDzd(product.price)}</p>
               <p className="text-xs text-muted-foreground">Stock: {product.stock}</p>
             </div>
-            <span className={`px-3 py-1 text-[9px] uppercase tracking-wider ${product.active ? "bg-green-100 text-green-800" : "bg-secondary text-muted-foreground"}`}>
+            <span className={`rounded-full px-3 py-1 text-[9px] uppercase tracking-wider ${product.active ? "bg-green-100 text-green-800" : "bg-secondary text-muted-foreground"}`}>
               {product.active ? "Actif" : "Inactif"}
             </span>
             <button onClick={() => handleEdit(product)} className="cursor-pointer transition-opacity hover:opacity-60"><Pencil size={14} strokeWidth={1.5} /></button>
             <button onClick={() => void remove(product.id)} className="cursor-pointer transition-colors hover:text-destructive"><Trash2 size={14} strokeWidth={1.5} /></button>
           </div>
         ))}
-        {products.length === 0 && <p className="px-6 py-12 text-center text-sm text-muted-foreground">Aucun parfum. Cliquez sur "Remplir" ou "Ajouter".</p>}
+        {products.length === 0 && <p className="px-6 py-12 text-center text-sm text-muted-foreground">Aucun parfum. Cliquez sur "Ajouter" pour commencer.</p>}
       </div>
     </div>
   );

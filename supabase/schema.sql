@@ -67,6 +67,19 @@ create table if not exists public.site_settings (
   updated_at timestamptz not null default now()
 );
 
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'product-images',
+  'product-images',
+  true,
+  5242880,
+  array['image/png', 'image/jpeg', 'image/webp', 'image/gif']
+)
+on conflict (id) do update
+set public = excluded.public,
+    file_size_limit = excluded.file_size_limit,
+    allowed_mime_types = excluded.allowed_mime_types;
+
 create or replace function public.is_admin()
 returns boolean
 language sql
@@ -134,6 +147,22 @@ create policy "settings admin write"
 on public.site_settings for all
 using (public.is_admin())
 with check (public.is_admin());
+
+drop policy if exists "product images public read" on storage.objects;
+create policy "product images public read"
+on storage.objects for select
+using (bucket_id = 'product-images');
+
+drop policy if exists "product images admin insert" on storage.objects;
+create policy "product images admin insert"
+on storage.objects for insert
+with check (bucket_id = 'product-images' and public.is_admin());
+
+drop policy if exists "product images admin update" on storage.objects;
+create policy "product images admin update"
+on storage.objects for update
+using (bucket_id = 'product-images' and public.is_admin())
+with check (bucket_id = 'product-images' and public.is_admin());
 
 insert into public.products
   (id, name, brand, price, size, category, notes_top, notes_heart, notes_base, description, badge, stock, active, image_url)

@@ -132,6 +132,23 @@ export async function saveProduct(product: Omit<ProductRecord, "createdAt">) {
   return parseProduct(data as Record<string, unknown>);
 }
 
+export async function uploadProductImage(file: File, productId: string) {
+  const extension = file.name.split(".").pop()?.toLowerCase() || "jpg";
+  const safeName = `${productId}-${Date.now()}.${extension}`;
+  const path = `products/${safeName}`;
+  const { error } = await supabase.storage
+    .from("product-images")
+    .upload(path, file, {
+      cacheControl: "31536000",
+      upsert: true,
+    });
+
+  if (error) throw new Error(error.message);
+
+  const { data } = supabase.storage.from("product-images").getPublicUrl(path);
+  return data.publicUrl;
+}
+
 export async function deleteProduct(id: string) {
   const { error } = await supabase.from("products").delete().eq("id", id);
   if (error) throw new Error(error.message);
